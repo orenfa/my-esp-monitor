@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <!-- הגדרת קידוד לעברית -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>מערכת בקרה ESP8266</title>
+    
+    <style>
+        body { 
+            font-family: 'Segoe UI', Arial, sans-serif; 
+            background: #1a1a2e; 
+            color: white; 
+            text-align: center; 
+            margin: 0; 
+            padding: 20px;
+        }
+        .container { 
+            max-width: 500px; 
+            margin: 30px auto; 
+            background: #16213e; 
+            padding: 25px; 
+            border-radius: 25px; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5); 
+            border: 1px solid #48dbfb;
+        }
+        h1 { color: #48dbfb; margin-bottom: 5px; }
+        .time-box { color: #95a5a6; font-size: 0.9rem; margin-bottom: 20px; }
+        
+        .data-card {
+            background: #0f3460;
+            margin: 15px 0;
+            padding: 20px;
+            border-radius: 15px;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+        }
+        .label { font-size: 1.2rem; }
+        .value { font-size: 2.5rem; font-weight: bold; color: #ff9f43; }
+        .unit { font-size: 1rem; color: #48dbfb; }
+
+        .status-tag {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            background: #2ecc71;
+            color: #1a1a2e;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>בקר ה-ESP8266 שלי</h1>
+        <div class="status-tag">מחובר בזמן אמת (2025)</div>
+        <div id="time-display" class="time-box">טוען זמן...</div>
+
+        <div class="data-card">
+            <span class="label">טמפרטורה:</span>
+            <div>
+                <span id="temp" class="value">--</span>
+                <span class="unit">°C</span>
+            </div>
+        </div>
+
+        <div class="data-card">
+            <span class="label">לחות:</span>
+            <div>
+                <span id="hum" class="value">--</span>
+                <span class="unit">%</span>
+            </div>
+        </div>
+
+        <p style="color: #666; font-size: 0.8rem;">משיכת נתונים מכתובת: <br><span id="ip-addr">--</span></p>
+    </div>
+
+    <script>
+        // --- עדכן כאן את הכתובת של ה-ESP8266 שלך ---
+        const ESP_IP = "http://192.168.1.15"; // שים לב להוסיף http:// לפני
+
+        document.getElementById('ip-addr').innerText = ESP_IP;
+
+        async function fetchESPData() {
+            try {
+                const response = await fetch(ESP_IP + "/api/data");
+                if (!response.ok) throw new Error('Network error');
+                
+                const data = await response.json();
+                
+                // עדכון הנתונים בדף
+                document.getElementById('temp').innerText = data.temperature;
+                document.getElementById('hum').innerText = data.humidity;
+                document.getElementById('time-display').innerText = "עדכון אחרון: " + data.time;
+                
+            } catch (error) {
+                console.error("Error:", error);
+                document.getElementById('time-display').innerText = "שגיאת חיבור לבקר";
+                document.getElementById('time-display').style.color = "#ff4d4d";
+            }
+        }
+
+        // ביצוע עדכון ראשוני וקביעת מרווח זמן (כל 5 שניות)
+        fetchESPData();
+        setInterval(fetchESPData, 5000);
+    </script>
+</body>
+</html>
